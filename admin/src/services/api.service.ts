@@ -23,3 +23,13 @@ export async function apiPost(url: string, body: any) {
 
   return result;
 }
+
+export async function apiPatch(url: string, body: any) {
+  let result: any = '';
+
+  await api.patch(url, body).then((data) => {
+    result = data.data;
+  });
+
+  return result;
+}

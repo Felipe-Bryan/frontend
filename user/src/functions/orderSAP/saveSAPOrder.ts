@@ -35,9 +35,18 @@ export async function saveSAPOrder() {
     .catch((err) => {
       modalClose();
 
-      alertModal({
-        title: 'Atenção!',
-        content: `<p>Falha ao enviar pedido de SAP</p></br><p>${err}</p>`,
-      });
+      console.log(err.status);
+
+      if (err.status === 409) {
+        alertModal({
+          title: 'Atenção!',
+          content: `<p>Este veículo já possui um pedido SAP em aberto para este tipo de combustível.</p>`,
+        });
+      } else {
+        alertModal({
+          title: 'Atenção!',
+          content: `<p>Falha ao enviar pedido de SAP</p></br><p>${err}</p>`,
+        });
+      }
     });
 }

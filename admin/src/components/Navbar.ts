@@ -18,17 +18,11 @@ export function Navbar() {
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li class="nav-item">
-              <a class="nav-link" id="">Diários</a>
+              <a class="nav-link" id="diaries">Diários</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" id="">Veículos</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" id="">Motoristas</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" id="">Gerenciar SAP</a>
-            </li>
+              <a class="nav-link" id="sap">Gerenciar SAP</a>
+            </li>            
           </ul>
         </div>
       </div>

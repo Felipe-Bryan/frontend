@@ -8,15 +8,15 @@ export function Diary() {
   line += `
     <div class="d-flex align-items-center justify-content-between p-2">
       <div>
-        <h3>Diários</h3>
+        
       </div>
       <div class="d-flex justify-content-end">
-        <input type="date" class="form-control me-2" />
-        <input type="number" class="form-control me-2" placeholder="Veículo" />
+        <input type="date" class="form-control me-2" id="dateFilter" />
+        <input type="number" class="form-control me-2" placeholder="Veículo" id="vehicleFilter" />
       </div>
     </div>
 
-    <div class="container"></div>`;
+    <div class="container" id="pageContent"></div>`;
 
   return line;
 }

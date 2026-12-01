@@ -54,87 +54,110 @@ export async function addDiary() {
     checkLastDiary(carId, saveAddDiaryBtn);
   }
 
-  driverIdIpt.addEventListener('change', async () => {
-    await apiGet(`/drivers/register/${driverIdIpt.value}`).then((data) => {
-      if (data) {
-        driverNameIpt.value = data.driver.name;
-        saveToStorage(configs.driverIdKey, driverIdIpt.value);
-        saveToStorage(configs.driverNameKey, data.driver.name);
-      } else {
-        driverNameIpt.value = '';
-      }
-    });
+  driverIdIpt.addEventListener('keyup', () => {
+    saveToStorage(configs.driverIdKey, driverIdIpt.value);
   });
 
-  carIdIpt.addEventListener('change', async () => {
-    await apiGet(`/cars/register/${carIdIpt.value}`)
-      .then(() => {
-        saveToStorage(configs.carIdKey, carIdIpt.value);
+  driverNameIpt.addEventListener('keyup', () => {
+    saveToStorage(configs.driverNameKey, driverNameIpt.value);
+  });
 
-        saveAddDiaryBtn.disabled = false;
-      })
-      .catch(() => {
-        alert('Prefixo inválido ou não cadastrado');
-
-        saveAddDiaryBtn.disabled = true;
-
-        return;
-      });
+  carIdIpt.addEventListener('keyup', () => {
+    saveToStorage(configs.carIdKey, carIdIpt.value);
 
     checkLastDiary(carIdIpt.value, saveAddDiaryBtn);
   });
+
+  // driverIdIpt.addEventListener('change', async () => {
+  //   await apiGet(`/drivers/register/${driverIdIpt.value}`).then((data) => {
+  //     if (data) {
+  //       driverNameIpt.value = data.driver.name;
+  //       saveToStorage(configs.driverIdKey, driverIdIpt.value);
+  //       saveToStorage(configs.driverNameKey, data.driver.name);
+  //     } else {
+  //       driverNameIpt.value = '';
+  //     }
+  //   });
+  // });
+
+  // carIdIpt.addEventListener('change', async () => {
+  //   await apiGet(`/cars/register/${carIdIpt.value}`)
+  //     .then(() => {
+  //       saveToStorage(configs.carIdKey, carIdIpt.value);
+
+  //       saveAddDiaryBtn.disabled = false;
+  //     })
+  //     .catch(() => {
+  //       alert('Prefixo inválido ou não cadastrado');
+
+  //       saveAddDiaryBtn.disabled = true;
+
+  //       return;
+  //     });
+
+  //   checkLastDiary(carIdIpt.value, saveAddDiaryBtn);
+  // });
 }
 
 async function checkLastDiary(carId: string, saveBtn: HTMLButtonElement) {
-  await apiGet(`/diaries/latest?carId=${carId}`).then((data) => {
-    const today = new Date().toISOString().split('T')[0];
+  await apiGet(`/diaries/latest?carId=${carId}`)
+    .then((data) => {
+      const today = new Date().toISOString().split('T')[0];
 
-    if (
-      data &&
-      data.diary &&
-      data.diary.date.split('T')[0] === today &&
-      data.diary.kmReturn === '0' &&
-      data.diary.driverId === getStorageData(configs.driverIdKey)
-    ) {
-      const hourExitIpt = <HTMLInputElement>document.getElementById('hourExit')!;
-      hourExitIpt.value = data.diary.hourExit;
+      if (
+        data &&
+        data.diary &&
+        data.diary.date.split('T')[0] === today &&
+        data.diary.kmReturn === '0' &&
+        data.diary.driverId === getStorageData(configs.driverIdKey)
+      ) {
+        const hourExitIpt = <HTMLInputElement>document.getElementById('hourExit')!;
+        hourExitIpt.value = data.diary.hourExit;
 
-      const kmExitIpt = <HTMLInputElement>document.getElementById('kmExit')!;
-      kmExitIpt.value = data.diary.kmExit;
-
-      const fuelExitIpt = document.querySelector<HTMLInputElement>(
-        `input[name="fuelExit"][value="${data.diary.fuelExit}"]`,
-      );
-
-      if (fuelExitIpt) {
-        fuelExitIpt.checked = true;
-      }
-
-      const observationsIpt = <HTMLInputElement>document.getElementById('observations');
-      observationsIpt.value = data.diary.observations;
-
-      clickHandler({
-        element: saveBtn,
-        function: () => updateDiary(data.diary as Diary),
-      });
-    } else {
-      if (data && data.diary) {
         const kmExitIpt = <HTMLInputElement>document.getElementById('kmExit')!;
-        kmExitIpt.value = data.diary.kmReturn;
+        kmExitIpt.value = data.diary.kmExit;
 
         const fuelExitIpt = document.querySelector<HTMLInputElement>(
-          `input[name="fuelExit"][value="${data.diary.fuelReturn}"]`,
+          `input[name="fuelExit"][value="${data.diary.fuelExit}"]`,
         );
 
         if (fuelExitIpt) {
           fuelExitIpt.checked = true;
         }
+
+        const observationsIpt = <HTMLInputElement>document.getElementById('observations');
+        observationsIpt.value = data.diary.observations;
+
+        clickHandler({
+          element: saveBtn,
+          function: () => updateDiary(data.diary as Diary),
+        });
+      } else {
+        if (data && data.diary) {
+          const kmExitIpt = <HTMLInputElement>document.getElementById('kmExit')!;
+          kmExitIpt.value = data.diary.kmReturn;
+
+          const fuelExitIpt = document.querySelector<HTMLInputElement>(
+            `input[name="fuelExit"][value="${data.diary.fuelReturn}"]`,
+          );
+
+          if (fuelExitIpt) {
+            fuelExitIpt.checked = true;
+          }
+        }
+
+        clickHandler({
+          element: saveBtn,
+          function: () => saveDiary(),
+        });
       }
+    })
+    .catch(() => {
+      console.log('Nenhum diário encontrado');
 
       clickHandler({
         element: saveBtn,
         function: () => saveDiary(),
       });
-    }
-  });
+    });
 }
